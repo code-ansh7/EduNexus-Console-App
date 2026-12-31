@@ -5,63 +5,51 @@ import auth.SessionManager;
 import navigation.DashboardRouter;
 import utils.ConsoleUI;
 
-/**
- * Main class - Entry point of EduNexus application
- * This is where the program starts execution
- */
+import java.util.Scanner;
+
 public class Main {
-    
-    /**
-     * Main method - JVM calls this method to start the program
-     * @param args Command line arguments (not used in this app)
-     */
+
     public static void main(String[] args) {
-        // Create scanner object to read user input
-        java.util.Scanner scanner = new java.util.Scanner(System.in);
-        
-        // Keep the application running until user chooses to exit
+        Scanner scanner = new Scanner(System.in);
         boolean keepRunning = true;
-        
+
+        LoginManager loginManager = new LoginManager();
+        DashboardRouter router = new DashboardRouter();
+
+        ConsoleUI.showSplashScreen();
         while (keepRunning) {
-            // Show splash screen with animation
-            ConsoleUI.showSplashScreen();
-            
-            // Show welcome screen
+
             ConsoleUI.showWelcomeScreen();
-            
-            // Start login process
-            LoginManager loginManager = new LoginManager();
+
+            System.out.print("Enter your choice: ");
+            String welcomeChoice = scanner.nextLine().trim();
+
+            if (welcomeChoice.equals("2")) {
+                keepRunning = false;
+                break;
+            }
+
             boolean loginSuccess = loginManager.login(scanner);
-            
-            // If login is successful, route to appropriate dashboard
+
             if (loginSuccess) {
-                // Get the logged-in user's role
-                String userRole = SessionManager.getCurrentUserRole();
                 String userId = SessionManager.getCurrentUserId();
-                
-                // Route to the correct dashboard based on role
-                DashboardRouter router = new DashboardRouter();
-                router.routeToDashboard(userRole, userId, scanner);
-                
-                // After logout, session is cleared, loop continues to show welcome screen again
+                String role = SessionManager.getCurrentUserRole();
+
+                router.routeToDashboard(role, userId, scanner);
+                SessionManager.logout();
             } else {
-                // Login failed, ask if user wants to try again or exit
-                ConsoleUI.printError("Login failed!");
                 System.out.println("\n1. Try Again");
                 System.out.println("2. Exit");
                 System.out.print("\nEnter your choice: ");
-                
                 String choice = scanner.nextLine().trim();
-                
+
                 if (choice.equals("2")) {
                     keepRunning = false;
-                    ConsoleUI.showExitMessage();
                 }
-                // If choice is 1, loop continues and shows login again
             }
         }
-        
-        // Close scanner to prevent resource leak
+
+        ConsoleUI.showExitMessage();
         scanner.close();
     }
 }
